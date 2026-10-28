@@ -1,0 +1,154 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "StockMaster ERP API",
+    "version": "1.0.0",
+    "description": "Production-grade, multi-tenant Inventory & Order Management API for factories."
+  },
+  "servers": [
+    {
+      "url": "/api/v1",
+      "description": "API v1 base"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  },
+  "paths": {
+    "/auth/onboard": {
+      "post": {
+        "summary": "Onboard a new factory tenant with Owner user & default departments",
+        "tags": ["Auth & Onboarding"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["tenantName", "tenantCode", "ownerEmail", "ownerPassword", "ownerFirstName", "ownerLastName"],
+                "properties": {
+                  "tenantName": { "type": "string", "example": "Acme Aerospace Components" },
+                  "tenantCode": { "type": "string", "example": "acme-aero" },
+                  "ownerEmail": { "type": "string", "example": "owner@acme-aero.com" },
+                  "ownerPassword": { "type": "string", "example": "P@ssw0rdSecure123" },
+                  "ownerFirstName": { "type": "string", "example": "John" },
+                  "ownerLastName": { "type": "string", "example": "Doe" },
+                  "ownerPhone": { "type": "string", "example": "+15551234567" },
+                  "plan": { "type": "string", "enum": ["basic", "pro", "enterprise"], "default": "basic" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Tenant onboarded successfully" },
+          "409": { "description": "Tenant code or email conflict" }
+        }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "summary": "Authenticate user, returns access & refresh tokens",
+        "tags": ["Auth & Onboarding"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["email", "password"],
+                "properties": {
+                  "email": { "type": "string", "example": "owner@acme-aero.com" },
+                  "password": { "type": "string", "example": "P@ssw0rdSecure123" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Login successful" },
+          "401": { "description": "Invalid credentials" },
+          "423": { "description": "Account locked due to failed attempts" }
+        }
+      }
+    },
+    "/auth/refresh": {
+      "post": {
+        "summary": "Rotate refresh token and get a fresh access token",
+        "tags": ["Auth & Onboarding"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["refreshToken"],
+                "properties": {
+                  "refreshToken": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Tokens refreshed" },
+          "401": { "description": "Expired or revoked refresh token" }
+        }
+      }
+    },
+    "/auth/me": {
+      "get": {
+        "summary": "Get authenticated user profile and current tenant details",
+        "tags": ["Auth & Onboarding"],
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Profile retrieved" }
+        }
+      }
+    },
+    "/departments": {
+      "get": {
+        "summary": "List tenant departments with search, pagination, and sorting",
+        "tags": ["Departments"],
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Departments list" }
+        }
+      },
+      "post": {
+        "summary": "Create a new department in current tenant",
+        "tags": ["Departments"],
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "201": { "description": "Department created" }
+        }
+      }
+    },
+    "/users": {
+      "get": {
+        "summary": "List users within current tenant (scoped by role/department)",
+        "tags": ["Users"],
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Users list" }
+        }
+      },
+      "post": {
+        "summary": "Create user within current tenant (enforcing subscription plan limits)",
+        "tags": ["Users"],
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "201": { "description": "User created" },
+          "403": { "description": "Plan limit exceeded" }
+        }
+      }
+    }
+  }
+}
+
