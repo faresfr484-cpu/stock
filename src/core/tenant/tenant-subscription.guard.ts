@@ -2,6 +2,8 @@ import { Request, Response, NextFunction } from 'express';
 import { TenantModel } from '../../modules/tenants/models/tenant.model';
 import { PlanLimitExceededError, NotFoundError } from '../errors/app-error';
 import { UserModel } from '../../modules/users/models/user.model';
+import { WarehouseModel } from '../../modules/warehouses/models/warehouse.model';
+import { ProductModel } from '../../modules/products/models/product.model';
 
 export type LimitResource = 'users' | 'warehouses' | 'products';
 
@@ -27,7 +29,24 @@ export function checkPlanLimit(resource: LimitResource) {
         }
       }
 
-      // Warehouses and products will be checked against their respective models when added in Phase 2
+      if (resource === 'warehouses') {
+        const count = await WarehouseModel.countDocuments({ tenantId, isDeleted: false });
+        if (count >= tenant.limits.maxWarehouses) {
+          throw new PlanLimitExceededError(
+            `Warehouse limit reached (${count}/${tenant.limits.maxWarehouses}) for plan '${tenant.plan}'. Upgrade plan to add more warehouses.`
+          );
+        }
+      }
+
+      if (resource === 'products') {
+        const count = await ProductModel.countDocuments({ tenantId, isDeleted: false });
+        if (count >= tenant.limits.maxProducts) {
+          throw new PlanLimitExceededError(
+            `Product limit reached (${count}/${tenant.limits.maxProducts}) for plan '${tenant.plan}'. Upgrade plan to add more products.`
+          );
+        }
+      }
+
       next();
     } catch (error) {
       next(error);

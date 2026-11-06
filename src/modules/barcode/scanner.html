@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StockMaster - Warehouse Barcode Scanner</title>
+  <script src="https://unpkg.com/html5-qrcode"></script>
+  <style>
+    :root {
+      --primary: #f97316;
+      --primary-hover: #ea580c;
+      --bg: #0f172a;
+      --card-bg: #1e293b;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --success: #22c55e;
+      --error: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 500px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+
+    .logo {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .badge {
+      background-color: rgba(249, 115, 22, 0.15);
+      color: var(--primary);
+      padding: 4px 8px;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card h3 {
+      font-size: 1rem;
+      color: var(--text);
+    }
+
+    label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    input, select {
+      background-color: #0f172a;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      outline: none;
+      width: 100%;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--primary);
+    }
+
+    button {
+      background-color: var(--primary);
+      color: white;
+      border: none;
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background-color 0.2s;
+    }
+
+    button:hover {
+      background-color: var(--primary-hover);
+    }
+
+    button.secondary {
+      background-color: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    button.secondary:hover {
+      background-color: #334155;
+    }
+
+    #reader {
+      width: 100%;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 2px dashed var(--border);
+      background: #000;
+      min-height: 250px;
+    }
+
+    .result-box {
+      border-left: 4px solid var(--primary);
+      padding-left: 12px;
+      background-color: rgba(249, 115, 22, 0.05);
+      border-radius: 4px;
+      padding: 10px;
+    }
+
+    .stock-tag {
+      display: inline-block;
+      margin-top: 6px;
+      background-color: rgba(34, 197, 94, 0.2);
+      color: var(--success);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .history-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 180px;
+      overflow-y: auto;
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px;
+      border-radius: 6px;
+      background: rgba(15, 23, 42, 0.6);
+      font-size: 0.85rem;
+    }
+
+    .error-msg {
+      color: var(--error);
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">⚡ StockMaster</div>
+      <div class="badge">Scanner Active</div>
+    </header>
+
+    <!-- Configuration Card -->
+    <div class="card">
+      <h3>🔑 API & Authentication</h3>
+      <div>
+        <label for="apiUrl">API Base URL</label>
+        <input type="text" id="apiUrl" value="/api/v1">
+      </div>
+      <div>
+        <label for="token">JWT Access Token</label>
+        <input type="password" id="token" placeholder="Bearer eyJhbGciOi...">
+      </div>
+    </div>
+
+    <!-- Camera / Scanner Viewport -->
+    <div class="card">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h3>📷 Camera Scanner</h3>
+        <button id="toggleBtn" onclick="toggleScanner()">Start Scanner</button>
+      </div>
+
+      <div id="reader"></div>
+
+      <!-- Manual Input Fallback -->
+      <div style="display: flex; gap: 8px;">
+        <input type="text" id="manualCode" placeholder="Enter barcode / SKU manually...">
+        <button style="width: auto; white-space: nowrap;" onclick="handleManualCode()">Lookup</button>
+      </div>
+      <div id="statusMsg"></div>
+    </div>
+
+    <!-- Scan Resolution Details Card -->
+    <div class="card" id="resultCard" style="display: none;">
+      <h3>📦 Scan Result</h3>
+      <div class="result-box" id="resultContent"></div>
+    </div>
+
+    <!-- Scan History -->
+    <div class="card">
+      <h3>🕒 Recent Scans</h3>
+      <ul class="history-list" id="historyList">
+        <li style="color: var(--text-muted); font-size: 0.85rem;">No recent scans yet.</li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    let html5QrCode = null;
+    let isScanning = false;
+    const history = [];
+
+    async function toggleScanner() {
+      const toggleBtn = document.getElementById('toggleBtn');
+      const statusMsg = document.getElementById('statusMsg');
+
+      if (isScanning) {
+        if (html5QrCode) {
+          await html5QrCode.stop();
+          html5QrCode = null;
+        }
+        isScanning = false;
+        toggleBtn.innerText = 'Start Scanner';
+        toggleBtn.className = '';
+        statusMsg.innerHTML = '';
+        return;
+      }
+
+      html5QrCode = new Html5Qrcode("reader");
+      const config = { fps: 10, qrbox: { width: 250, height: 250 } };
+
+      try {
+        await html5QrCode.start(
+          { facingMode: "environment" },
+          config,
+          onScanSuccess,
+          onScanError
+        );
+        isScanning = true;
+        toggleBtn.innerText = 'Stop Scanner';
+        toggleBtn.className = 'secondary';
+        statusMsg.innerHTML = '<span style="color: var(--success); font-size: 0.8rem;">Camera active</span>';
+      } catch (err) {
+        statusMsg.innerHTML = `<span class="error-msg">Camera access error: ${err}</span>`;
+      }
+    }
+
+    function onScanSuccess(decodedText) {
+      lookupCode(decodedText);
+    }
+
+    function onScanError(err) {
+      // Periodic frame read errors are ignored
+    }
+
+    function handleManualCode() {
+      const code = document.getElementById('manualCode').value.trim();
+      if (code) {
+        lookupCode(code);
+      }
+    }
+
+    async function lookupCode(code) {
+      const apiUrl = document.getElementById('apiUrl').value.trim();
+      const token = document.getElementById('token').value.trim();
+      const resultCard = document.getElementById('resultCard');
+      const resultContent = document.getElementById('resultContent');
+
+      resultCard.style.display = 'flex';
+      resultContent.innerHTML = '<div>Resolving code: <b>' + code + '</b>...</div>';
+
+      try {
+        const headers = { 'Content-Type': 'application/json' };
+        if (token) {
+          headers['Authorization'] = token.startsWith('Bearer ') ? token : `Bearer ${token}`;
+        }
+
+        const res = await fetch(`${apiUrl}/scan/${encodeURIComponent(code)}`, { headers });
+        const data = await res.json();
+
+        if (!res.ok) {
+          throw new Error(data.message || `Error ${res.status}`);
+        }
+
+        const entity = data.data.entity;
+        const type = data.data.entityType;
+        const stock = data.data.currentStock;
+
+        let detailsHtml = `<div><b>Type:</b> ${type.toUpperCase()}</div>`;
+        if (type === 'product_variant') {
+          detailsHtml += `
+            <div><b>Name:</b> ${entity.name}</div>
+            <div><b>SKU:</b> ${entity.sku}</div>
+            <div class="stock-tag">Available: ${stock ? stock.totalAvailable : 0} | On Hand: ${stock ? stock.totalOnHand : 0}</div>
+          `;
+        } else if (type === 'batch') {
+          detailsHtml += `
+            <div><b>Batch:</b> ${entity.batchNumber}</div>
+            <div><b>Expires:</b> ${entity.expiryDate ? new Date(entity.expiryDate).toLocaleDateString() : 'N/A'}</div>
+            <div class="stock-tag">Stock: ${stock ? stock.totalOnHand : 0}</div>
+          `;
+        } else {
+          detailsHtml += `<div><b>Code:</b> ${entity.code || entity.serialNumber || code}</div>`;
+        }
+
+        resultContent.innerHTML = detailsHtml;
+        addHistory(code, type, true);
+      } catch (err) {
+        resultContent.innerHTML = `<span class="error-msg">Lookup failed: ${err.message}</span>`;
+        addHistory(code, 'unknown', false);
+      }
+    }
+
+    function addHistory(code, type, success) {
+      history.unshift({ code, type, success, time: new Date().toLocaleTimeString() });
+      if (history.length > 10) history.pop();
+
+      const list = document.getElementById('historyList');
+      list.innerHTML = history.map(item => `
+        <li class="history-item">
+          <div>
+            <b>${item.code}</b> <span style="color: var(--text-muted);">(${item.type})</span>
+          </div>
+          <div style="font-size: 0.75rem; color: ${item.success ? 'var(--success)' : 'var(--error)'}">
+            ${item.time}
+          </div>
+        </li>
+      `).join('');
+    }
+  </script>
+</body>
+</html>

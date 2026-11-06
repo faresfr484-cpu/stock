@@ -1,4 +1,5 @@
 import express, { Application, Request, Response } from 'express';
+import path from 'path';
 import cors from 'cors';
 import helmet from 'helmet';
 import mongoose from 'mongoose';
@@ -11,6 +12,10 @@ import { authRoutes } from './modules/auth/routes/auth.routes';
 import { tenantRoutes } from './modules/tenants/routes/tenant.routes';
 import { departmentRoutes } from './modules/departments/routes/department.routes';
 import { userRoutes } from './modules/users/routes/user.routes';
+import { productRoutes } from './modules/products/routes/product.routes';
+import { warehouseRoutes } from './modules/warehouses/routes/warehouse.routes';
+import { inventoryRoutes } from './modules/inventory/routes/inventory.routes';
+import { barcodeRoutes } from './modules/barcode/routes/barcode.routes';
 import swaggerDocument from './swagger/swagger.json';
 import { NotFoundError } from './core/errors/app-error';
 
@@ -18,7 +23,11 @@ export function createApp(): Application {
   const app = express();
 
   // 1. Core Security & Request Parsing
-  app.use(helmet());
+  app.use(
+    helmet({
+      contentSecurityPolicy: false // Allows inline scripts for Swagger UI & HTML5 scanner
+    })
+  );
   app.use(cors({ origin: env.CORS_ORIGIN, credentials: true }));
   app.use(express.json({ limit: '10mb' }));
   app.use(express.urlencoded({ extended: true, limit: '10mb' }));
@@ -46,8 +55,12 @@ export function createApp(): Application {
     });
   });
 
-  // 4. API Documentation
+  // 4. API Documentation & Static HTML5 Barcode Scanner
   app.use('/docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
+
+  app.get('/scanner', (_req: Request, res: Response) => {
+    res.sendFile(path.join(__dirname, 'modules/barcode/scanner.html'));
+  });
 
   // 5. Mount API Routes
   const apiPrefix = env.API_PREFIX;
@@ -60,6 +73,10 @@ export function createApp(): Application {
   app.use(`${apiPrefix}/tenants`, tenantRoutes);
   app.use(`${apiPrefix}/departments`, departmentRoutes);
   app.use(`${apiPrefix}/users`, userRoutes);
+  app.use(`${apiPrefix}/products`, productRoutes);
+  app.use(`${apiPrefix}/warehouses`, warehouseRoutes);
+  app.use(`${apiPrefix}/inventory`, inventoryRoutes);
+  app.use(`${apiPrefix}`, barcodeRoutes);
 
   // 6. 404 Handler
   app.use((req: Request, _res: Response, next) => {
