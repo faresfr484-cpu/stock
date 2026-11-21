@@ -84,3 +84,4 @@ describe('BarcodeService Unit Tests', () => {
     });
   });
 });
+

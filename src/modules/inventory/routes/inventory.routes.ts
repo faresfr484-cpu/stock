@@ -38,3 +38,4 @@ router.post('/release', requirePermissions(Permission.STOCK_ADJUST), controller.
 router.post('/reconcile', requirePermissions(Permission.STOCK_ADJUST), controller.reconcileBalances);
 
 export const inventoryRoutes = router;
+

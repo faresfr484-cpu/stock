@@ -11,11 +11,13 @@ export class BatchRepository {
     return BatchModel.findById(new Types.ObjectId(id));
   }
 
-  async findByBatchNumber(variantId: string, batchNumber: string): Promise<IBatch | null> {
-    return BatchModel.findOne({
+  async findByBatchNumber(variantId: string, batchNumber: string, session?: ClientSession): Promise<IBatch | null> {
+    const q = BatchModel.findOne({
       productVariantId: new Types.ObjectId(variantId),
       batchNumber: batchNumber.toUpperCase()
     });
+    if (session) q.session(session);
+    return q;
   }
 
   async findByProductFEFO(variantId: string): Promise<IBatch[]> {

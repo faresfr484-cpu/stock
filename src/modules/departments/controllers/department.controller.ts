@@ -44,7 +44,7 @@ export class DepartmentController {
         sortOrder
       );
 
-      res.status(200).json({ success: true, ...result });
+      res.status(200).json({ success: true, data: result.departments, ...result });
     } catch (error) {
       next(error);
     }

@@ -34,3 +34,4 @@ router.patch('/:id', requirePermissions(Permission.WAREHOUSE_MANAGE), controller
 router.delete('/:id', requirePermissions(Permission.WAREHOUSE_MANAGE), controller.deleteWarehouse);
 
 export const warehouseRoutes = router;
+

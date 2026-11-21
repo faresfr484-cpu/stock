@@ -332,3 +332,4 @@ export class BarcodeService {
     throw new NotFoundError(`No entity found matching code '${code}'`);
   }
 }
+

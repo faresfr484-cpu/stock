@@ -24,3 +24,4 @@ router.post('/scan/count', requirePermissions(Permission.STOCK_ADJUST), controll
 router.post('/scan/bulk', requirePermissions(Permission.STOCK_ADJUST), controller.scanBulk);
 
 export const barcodeRoutes = router;
+

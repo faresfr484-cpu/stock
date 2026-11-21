@@ -16,6 +16,7 @@ import { productRoutes } from './modules/products/routes/product.routes';
 import { warehouseRoutes } from './modules/warehouses/routes/warehouse.routes';
 import { inventoryRoutes } from './modules/inventory/routes/inventory.routes';
 import { barcodeRoutes } from './modules/barcode/routes/barcode.routes';
+import { purchasingRoutes } from './modules/purchasing/routes/purchasing.routes';
 import swaggerDocument from './swagger/swagger.json';
 import { NotFoundError } from './core/errors/app-error';
 
@@ -76,6 +77,7 @@ export function createApp(): Application {
   app.use(`${apiPrefix}/products`, productRoutes);
   app.use(`${apiPrefix}/warehouses`, warehouseRoutes);
   app.use(`${apiPrefix}/inventory`, inventoryRoutes);
+  app.use(`${apiPrefix}/purchasing`, purchasingRoutes);
   app.use(`${apiPrefix}`, barcodeRoutes);
 
   // 6. 404 Handler

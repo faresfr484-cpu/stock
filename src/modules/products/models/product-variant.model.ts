@@ -102,7 +102,10 @@ productVariantSchema.plugin(multiTenancyPlugin);
 
 // Compound indexes
 productVariantSchema.index({ tenantId: 1, sku: 1 }, { unique: true });
-productVariantSchema.index({ tenantId: 1, barcode: 1 }, { unique: true, sparse: true });
+productVariantSchema.index(
+  { tenantId: 1, barcode: 1 },
+  { unique: true, partialFilterExpression: { barcode: { $type: 'string' } } }
+);
 productVariantSchema.index({ tenantId: 1, productId: 1, isDeleted: 1 });
 productVariantSchema.index({ tenantId: 1, name: 'text', sku: 'text', barcode: 'text' });
 
