@@ -6,7 +6,7 @@ import { StockBalanceRepository } from '../repositories/stock-balance.repository
 import { CostLayerRepository } from '../repositories/cost-layer.repository';
 import { SerialNumberRepository } from '../repositories/serial-number.repository';
 import { SequenceCounterModel } from '../models/sequence-counter.model';
-import { StockMovementModel, IStockMovement, MovementReferenceType } from '../models/stock-movement.model';
+import { StockMovementModel, IStockMovement, MovementReferenceType, StockMovementType } from '../models/stock-movement.model';
 import { StockBalanceModel } from '../models/stock-balance.model';
 import { BadRequestError } from '../../../core/errors/app-error';
 
@@ -19,6 +19,7 @@ export interface ReceiveStockDto {
   serialNumbers?: string[];
   quantity: number;
   unitCost?: number;
+  movementType?: StockMovementType;
   referenceType: MovementReferenceType;
   referenceId?: string;
   notes?: string;
@@ -34,6 +35,7 @@ export interface IssueStockDto {
   batchId?: string;
   serialNumbers?: string[];
   quantity: number;
+  movementType?: StockMovementType;
   referenceType: MovementReferenceType;
   referenceId?: string;
   notes?: string;
@@ -124,7 +126,7 @@ export class StockLedgerService {
       const movement = await this.movementRepo.create(
         {
           movementNumber,
-          type: 'RECEIPT',
+          type: dto.movementType || 'RECEIPT',
           referenceType: dto.referenceType,
           referenceId: dto.referenceId,
           productVariantId: new Types.ObjectId(effectiveVariantId),
@@ -253,7 +255,7 @@ export class StockLedgerService {
       const movement = await this.movementRepo.create(
         {
           movementNumber,
-          type: 'ISSUE',
+          type: dto.movementType || 'ISSUE',
           referenceType: dto.referenceType,
           referenceId: dto.referenceId,
           productVariantId: new Types.ObjectId(effectiveVariantId),

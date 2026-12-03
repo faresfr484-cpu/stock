@@ -89,6 +89,7 @@ export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     Permission.SALES_ORDER_CREATE,
     Permission.SALES_ORDER_APPROVE,
     Permission.MANUFACTURING_READ,
+    Permission.MANUFACTURING_MANAGE,
     Permission.QC_READ,
     Permission.REPORT_VIEW,
     Permission.REPORT_EXPORT
